@@ -1,9 +1,11 @@
 from neo4j import GraphDatabase
 import os
 
-# Default fallback if env vars not set
-URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-AUTH = (os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASSWORD", "password"))
+# Default fallback if env vars not set, stripping whitespace to avoid copy-paste errors
+URI = os.getenv("NEO4J_URI", "bolt://localhost:7687").strip()
+USER = os.getenv("NEO4J_USER", "neo4j").strip()
+PASSWORD = os.getenv("NEO4J_PASSWORD", "password").strip()
+AUTH = (USER, PASSWORD)
 
 class GraphDB:
     def __init__(self):
