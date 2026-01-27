@@ -162,3 +162,9 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 ---
 
 Built with 🚩SpaCy, 🚩Neo4j, and 🚩Flask
+
+
+## Project View
+
+![Project View A](templates/images/a.jpeg)
+![Project View B](templates/images/b.jpeg)
