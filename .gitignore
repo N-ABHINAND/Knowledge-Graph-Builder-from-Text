@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Temporary/Debug Files
+*.txt
+!README.md
+!requirements.txt
+test_*.py
+debug_*.txt
+sample.txt
+final_test.txt
+test_results*.txt
