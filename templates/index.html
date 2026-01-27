@@ -289,12 +289,14 @@
 
     <nav class="navbar">
         <div class="logo"><i class="fas fa-microchip"></i> <span>InsightGraph</span></div>
-        <div id="db-indicator" style="font-size: 0.8rem; color: {{ '#4ade80' if db_status.connected else '#f87171' }};">
+        <div id="db-indicator"
+            onclick="if(document.getElementById('db-error-txt')) alert('Neo4j Connection Error:\n\n' + document.getElementById('db-error-txt').innerText)"
+            style="font-size: 0.8rem; color: {{ '#4ade80' if db_status.connected else '#f87171' }}; cursor: pointer;">
             <i class="fas fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 6px;"></i>
             Neo4j: {{ 'Active' if db_status.connected else 'Connection Failed' }}
             {% if not db_status.connected %}
-            <span title="{{ db_status.message }}" style="cursor:help; margin-left:5px;"><i
-                    class="fas fa-question-circle"></i></span>
+            <i class="fas fa-question-circle" style="margin-left:5px;"></i>
+            <span id="db-error-txt" style="display:none">{{ db_status.message }}</span>
             {% endif %}
         </div>
     </nav>
