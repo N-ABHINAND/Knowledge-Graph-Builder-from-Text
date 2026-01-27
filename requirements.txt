@@ -2,4 +2,3 @@ flask
 spacy
 neo4j
 gunicorn
-streamlit
