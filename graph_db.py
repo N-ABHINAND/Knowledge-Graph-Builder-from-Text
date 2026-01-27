@@ -1,34 +1,13 @@
 from neo4j import GraphDatabase
 import os
 
-# Default fallback if env vars not set, stripping whitespace to avoid copy-paste errors
-URI = os.getenv("NEO4J_URI", "bolt://localhost:7687").strip()
-USER = os.getenv("NEO4J_USER", "neo4j").strip()
-PASSWORD = os.getenv("NEO4J_PASSWORD", "password").strip()
-AUTH = (USER, PASSWORD)
+# Default fallback if env vars not set
+URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+AUTH = (os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASSWORD", "password"))
 
 class GraphDB:
     def __init__(self):
-        print(f"DEBUG: Connecting to Neo4j at {URI}")
-        self.connection_error = None
-        try:
-            self.driver = GraphDatabase.driver(URI, auth=AUTH)
-            self.driver.verify_connectivity()
-            print("DEBUG: Neo4j connection verified.")
-        except Exception as e:
-            self.connection_error = str(e)
-            print(f"CRITICAL: Neo4j connection failed: {e}")
-
-    def is_connected(self):
-        """Check if the driver is initialized and connected."""
-        if self.connection_error:
-            return False, self.connection_error
-        try:
-            self.driver.verify_connectivity()
-            return True, "Connected"
-        except Exception as e:
-            self.connection_error = str(e)
-            return False, str(e)
+        self.driver = GraphDatabase.driver(URI, auth=AUTH)
 
     def close(self):
         self.driver.close()
@@ -41,10 +20,8 @@ class GraphDB:
             with self.driver.session() as session:
                 session.execute_write(_clear)
             print("INFO: Database cleared.")
-            return True, None
         except Exception as e:
             print(f"ERROR: Failed to clear database: {e}")
-            return False, str(e)
 
     def create_graph(self, entities, relationships):
         """
@@ -81,10 +58,8 @@ class GraphDB:
                 n_count = session.execute_write(_create_nodes, entities)
                 r_count = session.execute_write(_create_rels, relationships)
                 print(f"INFO: Persistence complete. {n_count} nodes, {r_count} rels.")
-                return True, None
         except Exception as e:
             print(f"ERROR: Graph creation failed: {e}")
-            return False, str(e)
 
     def get_visualization_data(self):
         """Retrieve all nodes and rels for frontend visualization."""
@@ -115,10 +90,10 @@ class GraphDB:
                         "s_idx": record["s_idx"]  # Pass payload
                     })
             print(f"INFO: Dispatching {len(nodes)} nodes and {len(edges)} edges to UI.")
-            return {"nodes": nodes, "edges": edges}, None
         except Exception as e:
             print(f"ERROR: Visualization data failed: {e}")
-            return {"nodes": [], "edges": []}, str(e)
+            
+        return {"nodes": nodes, "edges": edges}
 
     def search_graph(self, query_term):
         """Find a node and its immediate neighbors."""

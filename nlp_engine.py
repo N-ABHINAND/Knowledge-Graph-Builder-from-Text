@@ -351,4 +351,3 @@ class NLPEngine:
             if child.dep_ == "compound":
                 parts.append(child.text)
         return " ".join(parts)
-

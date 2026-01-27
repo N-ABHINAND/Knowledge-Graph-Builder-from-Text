@@ -23,7 +23,6 @@
             --sidebar-width: 420px;
         }
 
-
         * {
             box-sizing: border-box;
             transition: all 0.2s ease;
@@ -289,16 +288,8 @@
 
     <nav class="navbar">
         <div class="logo"><i class="fas fa-microchip"></i> <span>InsightGraph</span></div>
-        <div id="db-indicator"
-            onclick="if(document.getElementById('db-error-txt')) alert('Neo4j Connection Error:\n\n' + document.getElementById('db-error-txt').innerText)"
-            style="font-size: 0.8rem; color: {{ '#4ade80' if db_status.connected else '#f87171' }}; cursor: pointer;">
-            <i class="fas fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 6px;"></i>
-            Neo4j: {{ 'Active' if db_status.connected else 'Connection Failed' }}
-            {% if not db_status.connected %}
-            <i class="fas fa-question-circle" style="margin-left:5px;"></i>
-            <span id="db-error-txt" style="display:none">{{ db_status.message }}</span>
-            {% endif %}
-        </div>
+        <div style="font-size: 0.8rem; color: #4ade80;"><i class="fas fa-circle"
+                style="font-size: 6px; vertical-align: middle; margin-right: 6px;"></i> Neo4j Pipeline Active</div>
     </nav>
 
     <div class="app-main">
@@ -383,10 +374,6 @@
     </div>
 
     <script>
-        window.onerror = function (msg, url, line) {
-            alert("⚠️ Frontend Logic Error: " + msg + " (Line: " + line + ")");
-        };
-
         var nodes = new vis.DataSet([]);
         var edges = new vis.DataSet([]);
         var network = null;
@@ -439,34 +426,20 @@
         function toggleMode() {
             is3D = !is3D;
             const btn = document.querySelector('.fa-cube').parentElement;
-            const netContainer = document.getElementById('mynetwork');
-            const graph3DContainer = document.getElementById('graph-3d');
-
             if (is3D) {
-                netContainer.style.display = 'none';
-                graph3DContainer.style.display = 'block';
+                document.getElementById('mynetwork').style.display = 'none';
+                document.getElementById('graph-3d').style.display = 'block';
                 btn.style.color = 'var(--secondary)';
 
                 // Convert VisJS data to 3D format
                 const gData = {
-                    nodes: nodes.get().map(n => ({
-                        id: n.id,
-                        label: n.label,
-                        group: n.group,
-                        color: n.color ? n.color.background : '#94a3b8'
-                    })),
+                    nodes: nodes.get().map(n => ({ id: n.id, label: n.label, group: n.group })),
                     links: edges.get().map(e => ({ source: e.from, target: e.to, s_idx: e.s_idx }))
                 };
-
-                // Initialize or update 3D graph
-                if (!Graph3D) {
-                    init3DNetwork(gData);
-                } else {
-                    Graph3D.graphData(gData);
-                }
+                init3DNetwork(gData);
             } else {
-                netContainer.style.display = 'block';
-                graph3DContainer.style.display = 'none';
+                document.getElementById('mynetwork').style.display = 'block';
+                document.getElementById('graph-3d').style.display = 'none';
                 btn.style.color = 'white';
             }
         }
@@ -475,18 +448,6 @@
             if (idx === undefined || idx === -1) return;
             const txt = document.getElementById('inputText');
             const val = txt.value;
-            // Simple logic: split by period (imperfect but works for demo)
-            // Ideally backend returns character offsets.
-            // But here we rely on the sentence index which we tracked.
-            // Let's re-split same way as Spacy roughly:
-            // This is CLIENT SIDE approximation. 
-            // Better approach: Backend sends the actual text of the sentence?
-            // Or we just try to highlight roughly. 
-            // Actually, let's just flash the box for now as "Provenance Found" visual cue
-            // since scrolling to exact sentence is tricky without offsets.
-
-            // Wait! The user wants "Proof". Let's enhance this.
-            // We can split by '.' 
             const sents = val.match(/[^\.!\?]+[\.!\?]+/g);
             if (sents && sents[idx]) {
                 alert(`Provenance Source:\n\n"${sents[idx].trim()}"`);
@@ -503,55 +464,27 @@
                 const fd = new FormData(); fd.append('text', val);
                 const r = await fetch('/', { method: 'POST', body: fd });
                 const res = await r.json();
-
+                console.log("UI: Received graph data", res);
                 if (res.status === 'success') {
-                    if (!res.graph_data || res.graph_data.nodes.length === 0) {
-                        alert("⚠️ Extraction worked, but the graph returned is empty. This could be due to complex sentence structure or missing entities.");
-                    }
                     renderGraph(res.graph_data);
                     document.getElementById('nNum').innerText = res.nodes;
                     document.getElementById('rNum').innerText = res.rels;
-                } else {
-                    // Show detailed error from backend
-                    console.error("Backend Error:", res.message);
-                    alert("❌ Error: " + res.message);
                 }
-            } catch (e) {
-                console.error("UI: Extraction failed", e);
-                alert("❌ Connection Error: Application could not reach the server or the server returned an invalid response.");
-            }
+            } catch (e) { console.error("UI: Extraction failed", e); }
             finally { document.getElementById('waiter').style.display = 'none'; }
         }
 
         function renderGraph(data) {
-            console.log("UI: Rendering Data", data);
-            if (!data || !data.nodes) {
-                console.error("UI: No data received to render");
-                return;
-            }
-
-            nodes.clear();
-            edges.clear();
-
+            console.log("UI: Rendering", data.nodes.length, "nodes");
+            nodes.clear(); edges.clear();
             const colors = { person: '#f87171', org: '#60a5fa', gpe: '#4ade80', loc: '#4ade80', location: '#4ade80', role: '#fbbf24' };
-
-            const styledNodes = data.nodes.map(n => {
+            const styled = data.nodes.map(n => {
                 const g = (n.group || 'unknown').toLowerCase();
-                return {
-                    ...n,
-                    color: { background: colors[g] || '#94a3b8', border: '#fff' },
-                    font: { color: '#fff' }
-                };
+                return { ...n, color: { background: colors[g] || '#94a3b8', border: '#fff' } };
             });
-
-            nodes.add(styledNodes);
+            nodes.add(styled);
             edges.add(data.edges);
-
-            console.log(`UI: Added ${styledNodes.length} nodes and ${data.edges.length} edges`);
-
-            setTimeout(() => {
-                if (network) network.fit({ animation: true });
-            }, 500);
+            setTimeout(() => network.fit({ animation: true }), 400);
         }
 
         function showIns(node) {
