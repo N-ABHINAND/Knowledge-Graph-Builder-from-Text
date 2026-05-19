@@ -20,10 +20,7 @@ CLAYSYS PRO/
 ## 🟢 Features & Advantages
 
 ### Advanced Entity Recognition
-🏴 **PERSON** (e.g., Satya Nadella) - Red
-🏴 **ORG** (e.g., Microsoft) - Blue
-🏴 **GPE/LOC** (e.g., London, New York) - Green
-🏴 **ROLE** (e.g., CEO, Senior Developer) - Yellow
+🏴 **PERSON** (e.g., Satya Nadella) - Red  🏴 **ORG** (e.g., Microsoft) - Blue  🏴 **GPE/LOC** (e.g., London, New York) - Green 🏴 **ROLE** (e.g., CEO, Senior Developer) - Yellow
 
 ### Intelligent Relationship Extraction
 🏴 Extracts explicit relations (WORKS_AT, LOCATED_IN, OWNS, LEADS, FOUNDED)
@@ -76,27 +73,6 @@ CLAYSYS PRO/
 🏴 **Persistent Storage**: Neo4j ensures your knowledge graphs are saved and queryable
 🏴 **Real-time Processing**: Instant graph generation from text input
 🏴 **Open Source**: Built with open-source technologies, fully customizable
-
-## 🟢 NLP Engine Details
-
-The core extraction logic resides in `nlp_engine.py`, which uses a combination of SpaCy's dependency parsing and custom rule-based heuristics to:
-
-🏴 **Protect GPEs**: Ensures locations aren't lost during entity consolidation
-🏴 **Deduplicate Entities**: Merges "John" into "John Smith" while maintaining label integrity
-🏴 **Identify Roles**: Categorizes professional titles to provide more context to organizational structures
-🏴 **Resolve References**: Links pronouns to their antecedents for complete relationship mapping
-🏴 **Infer Relationships**: Discovers implicit connections based on entity containment and contex.
-
-
-### Installation
-1. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Download the SpaCy model:
-   ```bash
-   python -m spacy download en_core_web_sm
-   ```
 
 ## 🟢 Example Use Cases
 
